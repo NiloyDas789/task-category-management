@@ -1,6 +1,6 @@
 import '@fontsource-variable/dm-sans';
 import '../css/app.css';
-import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError, errorMessage, request, type Credentials, type User } from './api';
 import { AuthForm } from './AuthForm';
@@ -11,14 +11,19 @@ const storageKey = 'task-manager-token';
 
 function App() {
     const [token, setToken] = useState(() => sessionStorage.getItem(storageKey));
+    const activeToken = useRef(token);
     const [user, setUser] = useState<User>();
     const [verifyError, setVerifyError] = useState('');
     const [retry, setRetry] = useState(0);
 
     const endSession = useCallback(() => {
-        if (!token || sessionStorage.getItem(storageKey) !== token) return;
+        if (!token || activeToken.current !== token) return;
 
-        sessionStorage.removeItem(storageKey);
+        activeToken.current = null;
+        if (sessionStorage.getItem(storageKey) === token) {
+            sessionStorage.removeItem(storageKey);
+        }
+
         setToken(null);
         setUser(undefined);
         setVerifyError('');
@@ -43,6 +48,7 @@ function App() {
 
     function startSession(credentials: Credentials) {
         sessionStorage.setItem(storageKey, credentials.token);
+        activeToken.current = credentials.token;
         setToken(credentials.token);
         setUser(credentials.user);
     }
