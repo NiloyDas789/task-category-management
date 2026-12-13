@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { ApiError, errorMessage, request, type Credentials, type User } from './api';
 import { AuthForm } from './AuthForm';
 import { Dashboard } from './Dashboard';
-import { Brand, ErrorNotice } from './ui';
+import { authShell, Brand, ErrorNotice } from './ui';
 
 const storageKey = 'task-manager-token';
 
@@ -51,7 +51,7 @@ function App() {
     if (user) return <Dashboard user={user} token={token} endSession={endSession} />;
 
     return (
-        <main className="session-screen">
+        <main className={`${authShell} content-center gap-5`}>
             <Brand />
             {verifyError ? (
                 <ErrorNotice message={verifyError} retry={() => { setVerifyError(''); setRetry(retry + 1); }} />

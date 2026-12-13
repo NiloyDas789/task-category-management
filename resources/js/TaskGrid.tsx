@@ -12,6 +12,7 @@ import { AgGridReact, type CustomCellRendererProps } from 'ag-grid-react';
 import { CalendarDays, Check, Pencil, Trash2 } from 'lucide-react';
 import { createContext, useContext, useMemo } from 'react';
 import { statusLabels, type Category, type Task } from './api';
+import { categoryTone, controlClass, statusTone } from './ui';
 
 ModuleRegistry.registerModules([CellStyleModule, ClientSideRowModelModule, PaginationModule, RenderApiModule]);
 
@@ -33,15 +34,17 @@ const gridTheme = themeQuartz.withParams({
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 
+const badge = 'inline-block rounded-full px-2 py-1 text-[.76rem] leading-[1.45] font-[750]';
+const rowButton = `${controlClass} min-h-[35px] w-8 rounded-[7px] border-transparent p-0 hover:enabled:shadow-[inset_0_0_0_1px_currentColor] max-[761px]:min-h-11 max-[761px]:min-w-11`;
+
 export function CategoryBadge({ category }: { category: Category }) {
-    const tone = ['work', 'personal', 'urgent', 'errands'].find((name) => name === category.name.toLowerCase());
-    return <span className={`tag category-tag ${tone ?? ''}`}>{category.name}</span>;
+    return <span className={`${badge} ${categoryTone(category.name) ?? 'bg-canvas text-muted'}`}>{category.name}</span>;
 }
 
 function DueDate({ value }: CustomCellRendererProps<Task, string | null>) {
     return value ? (
-        <span className="due-date"><CalendarDays size={15} aria-hidden="true" />{dateFormat.format(new Date(value))}</span>
-    ) : <span className="muted">Not set</span>;
+        <span className="inline-flex items-center gap-2"><CalendarDays className="text-muted" size={15} aria-hidden="true" />{dateFormat.format(new Date(value))}</span>
+    ) : <span className="text-muted">Not set</span>;
 }
 
 type GridActions = {
@@ -59,14 +62,14 @@ function RowActions({ data }: CustomCellRendererProps<Task>) {
     if (!data || !actions) return null;
 
     return (
-        <div className="row-actions">
-            <button className="icon-button row-edit" disabled={actions.editingDisabled || actions.completing === data.id} title="Edit task" aria-label={`Edit ${data.title}`} onClick={() => actions.edit(data)}>
+        <div className="inline-flex h-full items-center gap-1">
+            <button className={`${rowButton} ${statusTone.in_progress}`} disabled={actions.editingDisabled || actions.completing === data.id} title="Edit task" aria-label={`Edit ${data.title}`} onClick={() => actions.edit(data)}>
                 <Pencil size={15} aria-hidden="true" />
             </button>
-            <button className="icon-button row-complete" disabled={actions.refreshing || actions.completing !== null || data.status === 'completed'} title={data.status === 'completed' ? 'Already completed' : 'Mark completed'} aria-label={`Complete ${data.title}`} onClick={() => actions.complete(data)}>
+            <button className={`${rowButton} ${statusTone.completed}`} disabled={actions.refreshing || actions.completing !== null || data.status === 'completed'} title={data.status === 'completed' ? 'Already completed' : 'Mark completed'} aria-label={`Complete ${data.title}`} onClick={() => actions.complete(data)}>
                 <Check size={17} aria-hidden="true" />
             </button>
-            <button className="icon-button row-delete" disabled={actions.refreshing || actions.completing === data.id} title="Delete task" aria-label={`Delete ${data.title}`} onClick={() => actions.remove(data)}>
+            <button className={`${rowButton} bg-error-bg text-error`} disabled={actions.refreshing || actions.completing === data.id} title="Delete task" aria-label={`Delete ${data.title}`} onClick={() => actions.remove(data)}>
                 <Trash2 size={15} aria-hidden="true" />
             </button>
         </div>
@@ -91,7 +94,7 @@ function handleActionKeys({ event }: SuppressKeyboardEventParams<Task>): boolean
 }
 
 const columns: ColDef<Task>[] = [
-    { field: 'title', headerName: 'Task', minWidth: 170, flex: 1.25, cellClass: 'grid-title' },
+    { field: 'title', headerName: 'Task', minWidth: 170, flex: 1.25, cellClass: 'font-[750]' },
     {
         field: 'description',
         minWidth: 165,
@@ -110,7 +113,7 @@ const columns: ColDef<Task>[] = [
         field: 'status',
         minWidth: 143,
         flex: 0.85,
-        cellRenderer: ({ data }: CustomCellRendererProps<Task>) => data && <span className={`tag ${data.status}`}>{statusLabels[data.status]}</span>,
+        cellRenderer: ({ data }: CustomCellRendererProps<Task>) => data && <span className={`${badge} ${statusTone[data.status]}`}>{statusLabels[data.status]}</span>,
     },
     {
         colId: 'actions',

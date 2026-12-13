@@ -1,6 +1,6 @@
 # Task & Category Manager
 
-A responsive task workspace with a React and TypeScript frontend, AG Grid Community, and a Laravel REST API backed by MySQL. Sign in to manage your own tasks, search titles and descriptions, and filter by category and status. The seeded categories are shared across accounts.
+A responsive task workspace with a React and TypeScript frontend styled with Tailwind CSS, AG Grid Community, and a Laravel REST API backed by MySQL. Sign in to manage your own tasks, search titles and descriptions, and filter by category and status. The seeded categories are shared across accounts.
 
 ## Run locally
 
@@ -97,7 +97,7 @@ DB_CONNECTION=mysql DB_DATABASE=task_category_test composer test
 
 ## Project structure
 
-Laravel Form Requests validate API input and Eloquent resources define JSON output. Task writes and lookups use the authenticated user’s task relationship. React components and the API client live in `resources/js`, with styles in `resources/css`. Laravel serves the Vite frontend and the API from the same origin.
+Laravel Form Requests validate API input and Eloquent resources define JSON output. Task writes and lookups use the authenticated user’s task relationship. React components and the API client live in `resources/js`, with Tailwind utilities in the React components. Tailwind theme tokens and a few base, dialog, and AG Grid styles live in `resources/css/app.css`. Laravel serves the Vite frontend and the API from the same origin.
 
 ### Artwork
 
