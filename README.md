@@ -16,13 +16,7 @@ You’ll need PHP 8.4 or later with `pdo_mysql`, Composer 2, Node.js 20.19+ or 2
    php artisan key:generate
    ```
 
-2. In a MySQL administrator session, create a local database and user. Replace the example password with your own and set the same value in `.env` as `DB_PASSWORD`. The example environment already uses `127.0.0.1:3306`, database `task_category`, and user `task_category`.
-
-   ```sql
-   CREATE DATABASE task_category CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'task_category'@'127.0.0.1' IDENTIFIED BY 'change-this-local-password';
-   GRANT ALL PRIVILEGES ON task_category.* TO 'task_category'@'127.0.0.1';
-   ```
+2. Create a local MySQL database and give your MySQL user access to it. Set the connection details in `.env`. The defaults are `127.0.0.1:3306`, database `task_category`, and user `task_category`. Set `DB_PASSWORD` to your MySQL user’s password.
 
 3. Run the migrations, seed the database, and build the React app.
 
