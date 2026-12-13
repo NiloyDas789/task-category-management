@@ -16,11 +16,13 @@ function App() {
     const [retry, setRetry] = useState(0);
 
     const endSession = useCallback(() => {
+        if (!token || sessionStorage.getItem(storageKey) !== token) return;
+
         sessionStorage.removeItem(storageKey);
         setToken(null);
         setUser(undefined);
         setVerifyError('');
-    }, []);
+    }, [token]);
 
     useEffect(() => {
         if (!token || user) return;
